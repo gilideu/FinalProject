@@ -9,7 +9,7 @@ function figureHandle = PlotGroupPsd(experimentData, signalNames, conditionOrder
         signalNames = {'ML_acceleration', 'AP_acceleration', 'theta', 'theta_dot'};
     end
     if nargin < 3 || isempty(conditionOrder)
-        conditionOrder = GetConditionOrder();
+        conditionOrder = GetConditionOrder(experimentData);
     end
 
     signalNames = normalizeSignalNames(signalNames);

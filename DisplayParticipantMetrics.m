@@ -15,6 +15,9 @@ function DisplayParticipantMetrics(experimentData, participantIdentifier)
     fprintf('-------------------\n');
     fprintf('participant_id   : %s\n', formatValue(participantStruct.participant_id));
     fprintf('protocol_id      : %s\n', formatValue(participantStruct.protocol_id));
+    if isfield(participantStruct, 'experiment_name')
+        fprintf('experiment_name  : %s\n', formatText(participantStruct.experiment_name));
+    end
     fprintf('folder_name      : %s\n', formatText(participantStruct.folder_name));
     fprintf('date             : %s\n', formatText(participantStruct.date));
     fprintf('THETA_SD         : %s\n', formatValue(participantStruct.THETA_SD));
@@ -28,7 +31,7 @@ function DisplayParticipantMetrics(experimentData, participantIdentifier)
     fprintf('\nExperimental Conditions\n');
     fprintf('-----------------------\n');
 
-    trialConditions = getTrialConditionList();
+    trialConditions = getTrialConditionList(participantStruct);
     for conditionIndex = 1:numel(trialConditions)
         conditionName = trialConditions{conditionIndex};
         printConditionMetrics(participantStruct.conditions.(conditionName), conditionName);
@@ -113,18 +116,10 @@ function printConditionMetrics(conditionStruct, conditionName)
     fprintf('  angle_psd bins           : %s\n', formatValue(numel(summaryStruct.angle_psd.frequency)));
 end
 
-function trialConditions = getTrialConditionList()
-% Return the fixed list of trial-based conditions.
+function trialConditions = getTrialConditionList(participantStruct)
+% Return the trial-based conditions present for this participant.
 
-    trialConditions = { ...
-        'Continuous', ...
-        'DelayContinuous', ...
-        'DelayIntermittent', ...
-        'Intermittent', ...
-        'IntermittentSham', ...
-        'NoFeedback', ...
-        'SemiShamFeedback', ...
-        'Sham'};
+    trialConditions = GetConditionOrder(participantStruct);
 end
 
 function textValue = formatValue(value)

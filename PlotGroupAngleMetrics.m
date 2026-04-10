@@ -5,7 +5,7 @@ function figureHandle = PlotGroupAngleMetrics(experimentData, showIndividualLine
         showIndividualLines = true;
     end
 
-    conditionOrder = GetConditionOrder();
+    conditionOrder = GetConditionOrder(experimentData);
     displayInfo = GetConditionDisplayInfo(conditionOrder);
     metricInfo = getMetricInfo();
 

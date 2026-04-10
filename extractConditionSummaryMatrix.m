@@ -2,7 +2,7 @@ function [metricMatrix, participantIDs, conditionOrder] = extractConditionSummar
 % extractConditionSummaryMatrix Extract participant-by-condition summary means.
 
     if nargin < 3 || isempty(conditionOrder)
-        conditionOrder = GetConditionOrder();
+        conditionOrder = GetConditionOrder(experimentData);
     end
 
     validateattributes(experimentData, {'struct'}, {}, mfilename, 'experimentData');
@@ -16,6 +16,10 @@ function [metricMatrix, participantIDs, conditionOrder] = extractConditionSummar
 
         for conditionIndex = 1:numel(conditionOrder)
             conditionName = conditionOrder{conditionIndex};
+            if ~isfield(experimentData(participantIndex).conditions, conditionName)
+                continue;
+            end
+
             summaryStruct = experimentData(participantIndex).conditions.(conditionName).summary;
 
             if isfield(summaryStruct, metricName) && isfield(summaryStruct.(metricName), 'mean')

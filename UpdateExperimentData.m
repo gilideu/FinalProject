@@ -98,4 +98,17 @@ function participantIDs = getExistingParticipantIDs(experimentData)
         return;
     end
 
-    if isfield(experimentData, 'BGU') && isfield(experimentData, 'ADI_N
+    if isfield(experimentData, 'BGU') && isfield(experimentData, 'ADI_NEGEV')
+        participantIDs = [getExistingParticipantIDs(experimentData.BGU), ...
+            getExistingParticipantIDs(experimentData.ADI_NEGEV)];
+        return;
+    end
+
+    if ~isfield(experimentData, 'participant_id')
+        error('UpdateExperimentData:MissingParticipantIDField', ...
+            'Existing experimentData is missing the participant_id field.');
+    end
+
+    participantIDs = [experimentData.participant_id];
+    participantIDs = participantIDs(isfinite(participantIDs));
+end

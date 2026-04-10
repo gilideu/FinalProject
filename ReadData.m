@@ -50,4 +50,14 @@ function [mainFolder, saveFolder] = validateReadDataInputs(mainFolder, saveFolde
 
     if ~(ischar(saveFolder) || isstring(saveFolder))
         error('ReadData:InvalidSaveFolderType', ...
-            'saveFolder must be a character vector o
+            'saveFolder must be a character vector or string scalar.');
+    end
+
+    mainFolder = char(string(mainFolder));
+    saveFolder = char(string(saveFolder));
+
+    if ~isfolder(mainFolder)
+        error('ReadData:MainFolderNotFound', ...
+            'The mainFolder does not exist: %s', mainFolder);
+    end
+end

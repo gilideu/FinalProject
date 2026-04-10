@@ -3,7 +3,7 @@ function summaryTable = ParticipantSummaryTable(experimentData, participantIdent
 
     participantIndex = findParticipantIndex(experimentData, participantIdentifier);
     participantStruct = experimentData(participantIndex);
-    conditionOrder = GetConditionOrder();
+    conditionOrder = GetConditionOrder(participantStruct);
 
     numberOfConditions = numel(conditionOrder);
     conditionNames = strings(numberOfConditions, 1);
@@ -14,6 +14,10 @@ function summaryTable = ParticipantSummaryTable(experimentData, participantIdent
 
     for conditionIndex = 1:numberOfConditions
         conditionName = conditionOrder{conditionIndex};
+        if ~isfield(participantStruct.conditions, conditionName)
+            continue;
+        end
+
         summaryStruct = participantStruct.conditions.(conditionName).summary;
 
         conditionNames(conditionIndex) = string(conditionName);

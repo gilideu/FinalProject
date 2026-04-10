@@ -20,22 +20,47 @@ function experimentData = ComputeMetrics(experimentData, saveFolder)
     end
 
     experimentData = UpgradeExperimentDataSchema(experimentData);
-    trialConditions = GetConditionOrder();
 
-    for participantIndex = 1:numel(experimentData)
+    if isProjectExperimentData(experimentData)
+        experimentData.BGU = computeParticipantArrayMetrics(experimentData.BGU);
+        experimentData.ADI_NEGEV = computeParticipantArrayMetrics(experimentData.ADI_NEGEV);
+        save(fullfile(saveFolder, 'experimentData.mat'), 'experimentData');
+        return;
+    end
+
+    experimentData = computeParticipantArrayMetrics(experimentData);
+
+    save(fullfile(saveFolder, 'experimentData.mat'), 'experimentData');
+end
+
+function participantArray = computeParticipantArrayMetrics(participantArray)
+% Compute metrics for one experiment-specific participant array.
+
+    trialConditions = GetConditionOrder(participantArray);
+
+    for participantIndex = 1:numel(participantArray)
         for conditionIndex = 1:numel(trialConditions)
             conditionName = trialConditions{conditionIndex};
+            if ~isfield(participantArray(participantIndex).conditions, conditionName)
+                continue;
+            end
+
             [updatedCondition, numberOfValidTrials] = computeConditionMetrics( ...
-                experimentData(participantIndex), ...
-                experimentData(participantIndex).conditions.(conditionName), ...
+                participantArray(participantIndex), ...
+                participantArray(participantIndex).conditions.(conditionName), ...
                 conditionName);
 
             updatedCondition.summary.n_trials = numberOfValidTrials;
-            experimentData(participantIndex).conditions.(conditionName) = updatedCondition;
+            participantArray(participantIndex).conditions.(conditionName) = updatedCondition;
         end
     end
+end
 
-    save(fullfile(saveFolder, 'experimentData.mat'), 'experimentData');
+function isProjectData = isProjectExperimentData(experimentData)
+% Detect the separated top-level project structure.
+
+    isProjectData = isscalar(experimentData) && ...
+        isfield(experimentData, 'BGU') && isfield(experimentData, 'ADI_NEGEV');
 end
 
 function [conditionStruct, numberOfValidTrials] = computeConditionMetrics( ...

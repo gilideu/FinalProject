@@ -3,7 +3,7 @@ function [frequencyVector, meanPowerMatrix, semPowerMatrix, participantCount] = 
 % extractConditionPsdSummary Aggregate summary PSD values across participants.
 
     if nargin < 4 || isempty(conditionOrder)
-        conditionOrder = GetConditionOrder();
+        conditionOrder = GetConditionOrder(experimentData);
     end
 
     validateattributes(experimentData, {'struct'}, {}, mfilename, 'experimentData');
@@ -18,6 +18,10 @@ function [frequencyVector, meanPowerMatrix, semPowerMatrix, participantCount] = 
         powerMatrix = NaN(0, numel(experimentData));
 
         for participantIndex = 1:numel(experimentData)
+            if ~isfield(experimentData(participantIndex).conditions, conditionName)
+                continue;
+            end
+
             summaryStruct = experimentData(participantIndex).conditions.(conditionName).summary;
             if ~isfield(summaryStruct, psdGroupName)
                 continue;

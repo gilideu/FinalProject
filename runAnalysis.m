@@ -7,13 +7,19 @@ saveFolder = fullfile(mainFolder, 'analysis_output');
 experimentData = UpdateExperimentData(mainFolder, saveFolder);
 experimentData = ComputeMetrics(experimentData, saveFolder);
 
+bguData = experimentData.BGU;
+adiNegevData = experimentData.ADI_NEGEV;
+
 % Print a console summary for one participant.
-DisplayParticipantMetrics(experimentData, 1001);
+DisplayParticipantMetrics(bguData, 1001);
+if ~isempty(adiNegevData)
+    DisplayParticipantMetrics(adiNegevData, 9001);
+end
 
 % Generate a representative single-trial figure.
-PlotRepresentativeTrial(experimentData, 1001, 'NoFeedback', 1);
-PlotRepresentativeTrial(experimentData, 1001, 'NoFeedback', 1, 'angle');
-PlotRepresentativeTrial(experimentData, 1001, 'NoFeedback', 1, 'psd');
+PlotRepresentativeTrial(bguData, 1001, 'NoFeedback', 1);
+PlotRepresentativeTrial(bguData, 1001, 'NoFeedback', 1, 'angle');
+PlotRepresentativeTrial(bguData, 1001, 'NoFeedback', 1, 'psd');
 
 % Compare two representative trials side by side.
 selectionA = struct( ...
@@ -24,18 +30,25 @@ selectionB = struct( ...
     'participantIdentifier', 1001, ...
     'conditionName', 'Continuous', ...
     'trialIndex', 1);
-PlotRepresentativeComparison(experimentData, selectionA, selectionB);
-PlotRepresentativeComparison(experimentData, selectionA, selectionB, 'angle');
+PlotRepresentativeComparison(bguData, selectionA, selectionB);
+PlotRepresentativeComparison(bguData, selectionA, selectionB, 'angle');
 
-PlotThetaThetaDotPlane(experimentData, 1001, 'DelayIntermittent', 5);
+PlotThetaThetaDotPlane(bguData, 1001, 'DelayIntermittent', 5);
 
-% Group-level figures.
-PlotGroupMetrics(experimentData);
-PlotGroupAngleMetrics(experimentData);
-PlotGroupPsd(experimentData, {'ML_acceleration', 'theta'});
-PlotNormalizedEffects(experimentData);
+% Group-level figures are run separately for each experiment.
+PlotGroupMetrics(bguData);
+PlotGroupAngleMetrics(bguData);
+PlotGroupPsd(bguData, {'ML_acceleration', 'theta'});
+PlotNormalizedEffects(bguData);
+
+if ~isempty(adiNegevData)
+    PlotGroupMetrics(adiNegevData);
+    PlotGroupAngleMetrics(adiNegevData);
+    PlotGroupPsd(adiNegevData, {'ML_acceleration', 'theta'});
+    PlotNormalizedEffects(adiNegevData);
+end
 
 % Participant-level summary table and plot.
-participantSummaryTable = ParticipantSummaryTable(experimentData, 1001);
+participantSummaryTable = ParticipantSummaryTable(bguData, 1001);
 disp(participantSummaryTable);
-PlotParticipantConditionSummary(experimentData, 1001);
+PlotParticipantConditionSummary(bguData, 1001);

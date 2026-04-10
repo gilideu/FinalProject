@@ -5,7 +5,7 @@ function figureHandle = PlotGroupMetrics(experimentData, showIndividualLines)
         showIndividualLines = true;
     end
 
-    conditionOrder = GetConditionOrder();
+    conditionOrder = GetConditionOrder(experimentData);
     displayInfo = GetConditionDisplayInfo(conditionOrder);
     metricInfo = getMetricInfo();
 
